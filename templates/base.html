@@ -22,6 +22,11 @@
                 <a href="{{ url_for('inicio') }}#inicio">Inicio</a>
                 <a href="{{ url_for('inicio') }}#menu">Menú</a>
                 <a href="{{ url_for('inicio') }}#reservas">Reservas</a>
+                {% if session.get('usuario_id') %}
+                    <a href="{{ url_for('panel') }}">Panel</a>
+                {% else %}
+                    <a class="nav-login" href="{{ url_for('login') }}">Ingresar</a>
+                {% endif %}
             </div>
         </nav>
     </header>
