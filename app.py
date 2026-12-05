@@ -118,6 +118,8 @@ def reservar():
 
     if not nombre or not telefono or not hora:
         flash("Completa todos los datos de la reserva.", "error")
+    elif fecha_reserva < date.today():
+        flash("La fecha de reserva no puede estar en el pasado.", "error")
     elif personas < 1 or personas > 12:
         flash("La reserva debe ser para 1 a 12 personas.", "error")
     else:
