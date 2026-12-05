@@ -93,11 +93,15 @@ def login_required(view):
     return wrapped_view
 
 
-@app.route("/")
-def inicio():
-    platos = get_db().execute(
+def obtener_platos_disponibles():
+    return get_db().execute(
         "SELECT * FROM platos WHERE disponible = 1 ORDER BY categoria, nombre"
     ).fetchall()
+
+
+@app.route("/")
+def inicio():
+    platos = obtener_platos_disponibles()
     return render_template("index.html", platos=platos, hoy=date.today().isoformat())
 
 
