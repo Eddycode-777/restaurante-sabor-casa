@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Panel de reservas | Sabor de Casa{% endblock %}
+{% block content %}
+<section class="panel-section">
+    <div class="container">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Administración</span>
+                <h1>Reservas registradas</h1>
+                <p>Sesión iniciada como <strong>{{ session['usuario'] }}</strong>.</p>
+            </div>
+            <form action="{{ url_for('logout') }}" method="post">
+                <button class="button button-secondary" type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+
+        {% if reservas %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Cliente</th><th>Teléfono</th><th>Fecha</th><th>Hora</th><th>Personas</th></tr></thead>
+                <tbody>
+                    {% for reserva in reservas %}
+                    <tr>
+                        <td>{{ reserva['nombre'] }}</td>
+                        <td>{{ reserva['telefono'] }}</td>
+                        <td>{{ reserva['fecha'] }}</td>
+                        <td>{{ reserva['hora'] }}</td>
+                        <td>{{ reserva['personas'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><span>📅</span><h2>Aún no hay reservas</h2><p>Las nuevas reservas aparecerán aquí.</p></div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
