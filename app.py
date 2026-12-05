@@ -1,8 +1,10 @@
 import os
 import sqlite3
 from datetime import date, datetime
+from functools import wraps
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+from flask import Flask, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -50,6 +52,11 @@ def init_db():
             creada_en TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL
+        );
         """
     )
 
@@ -67,14 +74,34 @@ def init_db():
             platos,
         )
 
+    if db.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 0:
+        db.execute(
+            "INSERT INTO usuarios (usuario, password) VALUES (?, ?)",
+            ("admin", generate_password_hash("admin123")),
+        )
     db.commit()
+
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if "usuario_id" not in session:
+            flash("Inicia sesión para ver las reservas.", "info")
+            return redirect(url_for("login"))
+        return view(**kwargs)
+
+    return wrapped_view
+
+
+def obtener_platos_disponibles():
+    return get_db().execute(
+        "SELECT * FROM platos WHERE disponible = 1 ORDER BY categoria, nombre"
+    ).fetchall()
 
 
 @app.route("/")
 def inicio():
-    platos = get_db().execute(
-        "SELECT * FROM platos WHERE disponible = 1 ORDER BY categoria, nombre"
-    ).fetchall()
+    platos = obtener_platos_disponibles()
     return render_template("index.html", platos=platos, hoy=date.today().isoformat())
 
 
@@ -111,6 +138,42 @@ def reservar():
         flash("¡Reserva registrada correctamente! Te esperamos.", "success")
 
     return redirect(url_for("inicio", _anchor="reservas"))
+
+
+@app.route("/login", methods=("GET", "POST"))
+def login():
+    if request.method == "POST":
+        usuario = request.form.get("usuario", "").strip()
+        password = request.form.get("password", "")
+        cuenta = get_db().execute(
+            "SELECT * FROM usuarios WHERE usuario = ?", (usuario,)
+        ).fetchone()
+
+        if cuenta is None or not check_password_hash(cuenta["password"], password):
+            flash("Usuario o contraseña incorrectos.", "error")
+        else:
+            session.clear()
+            session["usuario_id"] = cuenta["id"]
+            session["usuario"] = cuenta["usuario"]
+            return redirect(url_for("panel"))
+
+    return render_template("login.html")
+
+
+@app.route("/panel")
+@login_required
+def panel():
+    reservas = get_db().execute(
+        "SELECT * FROM reservas ORDER BY fecha ASC, hora ASC"
+    ).fetchall()
+    return render_template("panel.html", reservas=reservas)
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    flash("Sesión cerrada correctamente.", "success")
+    return redirect(url_for("inicio"))
 
 
 with app.app_context():
