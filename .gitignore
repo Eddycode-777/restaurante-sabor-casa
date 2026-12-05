@@ -1,0 +1,35 @@
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Base de datos local y archivos temporales
+restaurante.db
+*.db-journal
+*.sqlite-journal
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Cachés de herramientas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Configuración de editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Registros y archivos temporales
+*.log
+*.tmp
+~$*

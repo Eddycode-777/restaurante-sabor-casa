@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Sabor de Casa | Restaurante boliviano{% endblock %}
+{% block content %}
+<section class="hero" id="inicio">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">Cocina boliviana · Sabor auténtico</span>
+            <h1>Platos de siempre, como hechos en casa.</h1>
+            <p>Disfruta recetas tradicionales, ingredientes frescos y un ambiente familiar en el corazón de Cochabamba.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#menu">Ver nuestro menú</a>
+                <a class="button button-secondary" href="#reservas">Reservar una mesa</a>
+            </div>
+            <div class="hero-details">
+                <span>✓ Atención familiar</span>
+                <span>✓ Ingredientes frescos</span>
+            </div>
+        </div>
+        <div class="hero-art" aria-label="Ilustración de un plato boliviano">
+            <div class="sun"></div>
+            <div class="plate">
+                <span class="food food-one"></span>
+                <span class="food food-two"></span>
+                <span class="food food-three"></span>
+                <span class="food food-four"></span>
+                <span class="leaf leaf-one"></span>
+                <span class="leaf leaf-two"></span>
+            </div>
+            <div class="hero-note"><strong>100%</strong><span>sabor casero</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section menu-section" id="menu">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Nuestra carta</span>
+                <h2>Sabores para compartir</h2>
+            </div>
+            <p>Una selección pequeña de platos tradicionales preparados al momento.</p>
+        </div>
+        <div class="menu-grid">
+            {% for plato in platos %}
+            <article class="menu-card">
+                <div class="menu-icon" aria-hidden="true">
+                    {% if plato['categoria'] == 'Bebida' %}🥤{% elif plato['categoria'] == 'Postre' %}🍮{% elif plato['categoria'] == 'Entrada' %}🥣{% else %}🍽️{% endif %}
+                </div>
+                <div class="menu-card-body">
+                    <span class="category">{{ plato['categoria'] }}</span>
+                    <div class="dish-title">
+                        <h3>{{ plato['nombre'] }}</h3>
+                        <strong>Bs {{ '%.2f'|format(plato['precio']) }}</strong>
+                    </div>
+                    <p>{{ plato['descripcion'] }}</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section reservation-section" id="reservas">
+    <div class="container reservation-grid">
+        <div class="reservation-copy">
+            <span class="eyebrow eyebrow-light">Tu mesa te espera</span>
+            <h2>Reserva en pocos pasos</h2>
+            <p>Completa tus datos y guardaremos tu reserva directamente en nuestro sistema.</p>
+            <div class="contact-box">
+                <span>¿Prefieres llamar?</span>
+                <strong>+591 70707070</strong>
+            </div>
+        </div>
+        <form class="reservation-form" action="{{ url_for('reservar') }}" method="post">
+            <div class="field field-wide">
+                <label for="nombre">Nombre completo</label>
+                <input id="nombre" name="nombre" type="text" placeholder="Ej. Ana Pérez" maxlength="80" required>
+            </div>
+            <div class="field field-wide">
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" name="telefono" type="tel" placeholder="Ej. 70707070" maxlength="20" required>
+            </div>
+            <div class="field">
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" min="{{ hoy }}" required>
+            </div>
+            <div class="field">
+                <label for="hora">Hora</label>
+                <input id="hora" name="hora" type="time" min="11:30" max="22:00" required>
+            </div>
+            <div class="field field-wide">
+                <label for="personas">Cantidad de personas</label>
+                <select id="personas" name="personas" required>
+                    <option value="" selected disabled>Selecciona una opción</option>
+                    {% for numero in range(1, 13) %}<option value="{{ numero }}">{{ numero }} persona{% if numero != 1 %}s{% endif %}</option>{% endfor %}
+                </select>
+            </div>
+            <button class="button button-primary field-wide" type="submit">Confirmar reserva</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

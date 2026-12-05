@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Restaurante Sabor de Casa: comida boliviana y reservas en línea.">
+    <title>{% block title %}Sabor de Casa{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container" aria-label="Navegación principal">
+            <a class="brand" href="{{ url_for('inicio') }}">
+                <span class="brand-mark">SC</span>
+                <span>Sabor de Casa</span>
+            </a>
+            <button class="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+            <div class="nav-links">
+                <a href="{{ url_for('inicio') }}#inicio">Inicio</a>
+                <a href="{{ url_for('inicio') }}#menu">Menú</a>
+                <a href="{{ url_for('inicio') }}#reservas">Reservas</a>
+            </div>
+        </nav>
+    </header>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            <div class="flash-area container" aria-live="polite">
+                {% for categoria, mensaje in mensajes %}
+                    <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <strong>Sabor de Casa</strong>
+                <p>Comida boliviana preparada con cariño.</p>
+            </div>
+            <div>
+                <p>Av. Principal #123 · Cochabamba</p>
+                <p>Lun–Sáb: 11:30 a 22:00</p>
+            </div>
+        </div>
+    </footer>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
